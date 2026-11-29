@@ -4,6 +4,7 @@ import os
 from PIL import Image, ImageDraw
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'icons')
+os.makedirs(OUT, exist_ok=True)
 
 
 TEAL1=(15,118,110); TEAL2=(20,184,166); WHITE=(255,255,255)
