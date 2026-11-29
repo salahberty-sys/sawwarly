@@ -1,0 +1,52 @@
+name: prepare-assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/prepare-assets.yml'
+      - 'scripts/make-icons.py'
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Pillow
+        run: python3 -m pip install --quiet --disable-pip-version-check pillow
+
+      - name: Generate app icons
+        run: python3 scripts/make-icons.py
+
+      - name: Download OCR engine, export libraries and language data
+        run: |
+          set -euo pipefail
+          mkdir -p vendor tessdata
+          base="https://cdn.jsdelivr.net/npm"
+          curl -fsSL -o vendor/tesseract.min.js                    "$base/tesseract.js@5.1.1/dist/tesseract.min.js"
+          curl -fsSL -o vendor/worker.min.js                       "$base/tesseract.js@5.1.1/dist/worker.min.js"
+          curl -fsSL -o vendor/tesseract-core-simd-lstm.wasm.js    "$base/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js"
+          curl -fsSL -o vendor/tesseract-core-lstm.wasm.js         "$base/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js"
+          curl -fsSL -o vendor/jszip.min.js                        "$base/jszip@3.10.1/dist/jszip.min.js"
+          curl -fsSL -o vendor/xlsx.full.min.js                    "$base/xlsx@0.18.5/dist/xlsx.full.min.js"
+          curl -fsSL -o tessdata/ara.traineddata                   "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/ara.traineddata"
+          curl -fsSL -o tessdata/eng.traineddata                   "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata"
+          ls -la vendor tessdata
+
+      - name: Commit assets
+        run: |
+          git config user.name "sawwarly-assets"
+          git config user.email "actions@users.noreply.github.com"
+          git add vendor tessdata icons
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Add OCR engine, language data and app icons"
+            git push
+          fi
