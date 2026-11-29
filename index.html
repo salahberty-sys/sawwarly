@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صوّرلي — من صورة لمستند</title>
+<meta name="description" content="حوّل صورة أو فاتورة إلى نص قابل للتعديل وملف Word أو Excel، من الموبايل ومن غير ما ترفع صورك على أي سيرفر.">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="صوّرلي">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15.5l-4.5-4.5L6 21.5"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5.5A2.5 2.5 0 0 1 5.5 3H7M17 3h1.5A2.5 2.5 0 0 1 21 5.5V7M21 17v1.5A2.5 2.5 0 0 1 18.5 21H17M7 21H5.5A2.5 2.5 0 0 1 3 18.5V17"/><path d="M7 12h10"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V3M12 3L8 7M12 3l4 4"/><path d="M20 14v4.5A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5V14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  </defs>
+</svg>
+
+
+<header class="app-header">
+  <div class="brand">
+    <img class="brand-icon" src="./icons/icon-192.png" alt="">
+    <div class="brand-text">
+      <h1>صوّرلي</h1>
+      <p>صورة ← نص / وورد / إكسل</p>
+    </div>
+  </div>
+  <button id="installBtn" class="ghost-btn" hidden><svg class="ico"><use href="#i-install"/></svg> تثبيت التطبيق</button>
+</header>
+
+<main>
+
+  <section class="card" id="pickCard">
+    <h2><span class="step">1</span> اختار الصور</h2>
+    <div class="pick-actions">
+      <label class="btn primary" for="cameraInput">
+        <svg class="ico"><use href="#i-camera"/></svg> صوّر دلوقتي
+      </label>
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+      <label class="btn" for="galleryInput">
+        <svg class="ico"><use href="#i-gallery"/></svg> من المعرض
+      </label>
+      <input id="galleryInput" type="file" accept="image/*" multiple hidden>
+    </div>
+    <div id="dropZone" class="drop-zone">أو اسحب الصور هنا (من الكمبيوتر)</div>
+    <div id="thumbs" class="thumbs"></div>
+    <p class="hint" id="pickHint">تقدر تختار أكتر من صورة، والنص بيتجمع في نتيجة واحدة.</p>
+  </section>
+
+  <section class="card" id="optsCard">
+    <h2><span class="step">2</span> إعدادات التحويل</h2>
+    <div class="grid2">
+      <label class="field">
+        <span>اللغة اللي في الصورة</span>
+        <select id="langSel">
+          <option value="ara+eng" selected>عربي + إنجليزي</option>
+          <option value="ara">عربي بس</option>
+          <option value="eng">إنجليزي بس</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>نوع المحتوى</span>
+        <select id="modeSel">
+          <option value="auto" selected>تلقائي</option>
+          <option value="doc">مستند / نص</option>
+          <option value="table">جدول / فاتورة</option>
+        </select>
+      </label>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="enhanceChk" checked>
+      <span>تحسين الصورة تلقائيًا (أنصح بيها للصور اللي إضاءتها ضعيفة)</span>
+    </label>
+
+    <button id="ocrBtn" class="btn primary big" disabled><svg class="ico"><use href="#i-scan"/></svg> <span id="ocrBtnLabel">ابدأ التحويل</span></button>
+
+    <div id="progressWrap" class="progress-wrap" hidden>
+      <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+      <p id="progressTxt" class="progress-txt">جاري التحضير…</p>
+    </div>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <h2><span class="step">3</span> النتيجة — عدّل زي ما تحب</h2>
+
+    <textarea id="result" dir="auto" spellcheck="false" placeholder="النص اللي اتقرأ من الصور هيظهر هنا…"></textarea>
+
+    <div class="row space">
+      <span class="hint" id="counts"></span>
+      <button id="copyBtn" class="ghost-btn"><svg class="ico"><use href="#i-copy"/></svg> نسخ النص</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="text" role="tab">نص عادي</button>
+      <button class="tab" data-tab="table" role="tab">معاينة كجدول</button>
+    </div>
+
+    <div id="tablePanel" hidden>
+      <label class="field">
+        <span>إزاي نقسّم الأعمدة؟</span>
+        <select id="sepSel">
+          <option value="auto" selected>تلقائي</option>
+          <option value="spaces">مسافات (2 أو أكتر)</option>
+          <option value="tab">تاب (Tab)</option>
+          <option value="pipe">|</option>
+          <option value="semi">;</option>
+          <option value="comma">,</option>
+          <option value="none">عمود واحد بس</option>
+        </select>
+      </label>
+      <div class="table-scroll"><table id="previewTable"></table></div>
+      <p class="hint" id="tableInfo"></p>
+    </div>
+
+    <h3 class="export-title">تنزيل الملف</h3>
+    <div class="export-grid">
+      <button id="txtBtn" class="btn export"><span class="badge badge-txt">TXT</span> نص عادي</button>
+      <button id="docxBtn" class="btn export"><span class="badge badge-doc">DOCX</span> وورد</button>
+      <button id="xlsxBtn" class="btn export"><span class="badge badge-xls">XLSX</span> إكسل</button>
+      <button id="shareBtn" class="btn export"><svg class="ico"><use href="#i-share"/></svg> مشاركة</button>
+    </div>
+    <p class="hint">ملفات الوورد والإكسل بتتفتح على الموبايل والكمبيوتر، وبتحافظ على العربي من اليمين للشمال.</p>
+  </section>
+
+  <section class="card" id="histCard" hidden>
+    <h2>آخر التحويلات</h2>
+    <ul id="histList" class="hist-list"></ul>
+    <button id="clearHistBtn" class="ghost-btn small">مسح السجل</button>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p><svg class="ico-sm"><use href="#i-lock"/></svg> الصور بتتعالج جوه جهازك — مش بتترفع على أي سيرفر.</p>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="./vendor/tesseract.min.js"></script>
+<script src="./geo.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
